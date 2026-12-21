@@ -1,69 +1,50 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import { query } from "@/lib/db";
 
-export default function Home() {
+export const dynamic = "force-dynamic"; // selalu ambil data terbaru dari database
+
+export default async function Home() {
+  const restoName = process.env.RESTO_NAME || "MealSlot";
+  const color = process.env.RESTO_COLOR || "#0d6efd";
+
+  let menus = [];
+  let error = null;
+  try {
+    menus = await query("SELECT id, name, price, is_available FROM menus ORDER BY id");
+  } catch (e) {
+    error = e.message;
+  }
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.js</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="container py-4">
+      <h1 style={{ color }}>{restoName}</h1>
+      <p className="text-muted">Halaman uji Hari 1: koneksi aplikasi ke database.</p>
+
+      {error ? (
+        <div className="alert alert-danger">
+          <strong>Database belum terhubung.</strong> {error}
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      ) : (
+        <>
+          <div className="alert alert-success">Database terhubung. {menus.length} menu ditemukan.</div>
+          <div className="table-responsive">
+            <table className="table table-bordered">
+              <thead>
+                <tr><th>ID</th><th>Menu</th><th>Harga</th><th>Tersedia</th></tr>
+              </thead>
+              <tbody>
+                {menus.map((m) => (
+                  <tr key={m.id}>
+                    <td>{m.id}</td>
+                    <td>{m.name}</td>
+                    <td>Rp {Number(m.price).toLocaleString("id-ID")}</td>
+                    <td>{m.is_available ? "Ya" : "Tidak"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </main>
   );
 }
