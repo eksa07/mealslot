@@ -1,15 +1,9 @@
 import { query } from "@/lib/db";
-
 export const dynamic = "force-dynamic";
-
 export async function GET() {
   try {
-    const rows = await query(
-      "SELECT COUNT(*) AS total_tabel FROM information_schema.tables WHERE table_schema = ?",
-      [process.env.DB_NAME || "mealslot_db"]
-    );
-    return Response.json({ ok: true, total_tabel: rows[0].total_tabel });
-  } catch (e) {
-    return Response.json({ ok: false, error: e.message }, { status: 500 });
-  }
+    const rows = await query("SELECT id FROM restaurant_settings WHERE id=1");
+    if (rows.length) return Response.json({ ready:true });
+  } catch { /* Jangan tampilkan konfigurasi koneksi. */ }
+  return Response.json({ready:false},{status:503});
 }

@@ -1,3 +1,4 @@
+import { isLocalKey, isCloudKey, upload, destroy } from "../storage/cloud.mjs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
@@ -63,17 +64,18 @@ function directory() {
 }
 
 export function validKey(key) {
-  return typeof key === "string" && /^[0-9a-f-]{36}\.webp$/.test(key);
+  return isLocalKey(key) || isCloudKey(key);
 }
 
 export async function readPhoto(key) {
-  if (!validKey(key)) return null;
+  if (!isLocalKey(key)) return null;
   return readFile(path.join(directory(), key));
 }
 
 export async function discardPhoto(key) {
   if (!validKey(key)) return;
   try {
+    if (isCloudKey(key)) return await destroy(key);
     await unlink(path.join(directory(), key));
   } catch (e) {
     if (e.code !== "ENOENT") console.warn("Foto lama belum terhapus:", key);
@@ -81,7 +83,7 @@ export async function discardPhoto(key) {
 }
 
 export async function savePhoto(file) {
-  const dir = directory();
+  const mode = process.env.MEDIA_DRIVER || "local";
   let bytes;
   try {
     const image = sharp(Buffer.from(await file.arrayBuffer()), { limitInputPixels: 24000000, failOn: "warning" });
@@ -93,6 +95,12 @@ export async function savePhoto(file) {
   } catch {
     throw new MenuError("Foto tidak dapat dibaca. Gunakan JPG, PNG atau WebP statis hingga 24 megapiksel.");
   }
+  if (mode === "cloudinary") {
+    try { return await upload(bytes); }
+    catch { throw new MenuError("Unggahan gagal. Periksa kredensial, kuota dan jaringan Cloudinary. Foto sebelumnya tetap tersimpan.", 503); }
+  }
+  if (mode !== "local") throw new MenuError("MEDIA_DRIVER tidak dikenal.", 503);
+  const dir = directory();
   const key = randomUUID() + ".webp";
   try {
     await mkdir(dir, { recursive: true });

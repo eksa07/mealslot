@@ -12,7 +12,9 @@ export const pool =
     password: process.env.DB_PASSWORD || "",
     database: process.env.DB_NAME || "mealslot_db",
     waitForConnections: true,
-    connectionLimit: 10,
+    connectionLimit: 5,
+    maxIdle: 1,
+    idleTimeout: 30000,
     dateStrings: true, // DATE/DATETIME dikembalikan sebagai teks, aman untuk JSON
   });
 

@@ -14,6 +14,11 @@ export default function RootLayout({ children }) {
     <html lang="id">
       <body>
         <Navbar />
+        {process.env.MEALSLOT_DEMO === "yes" && (
+          <div role="note" className="text-center bg-warning-subtle text-dark py-2 px-3 small">
+            Demo UAS · Pembayaran simulasi. Gunakan data fiktif, termasuk alamat dan kontak.
+          </div>
+        )}
         {children}
       </body>
     </html>
