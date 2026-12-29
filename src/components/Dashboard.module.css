@@ -1,0 +1,58 @@
+.page{--tone:#0f6057;--line:#dae4e3;--dark:#183433;--muted:#526866;min-height:calc(100vh - 65px);background:#f5f8f7;color:var(--dark);padding:30px 18px 64px;overflow-wrap:anywhere}
+.wrap{max-width:1060px;margin:auto}
+.narrow{max-width:740px;margin:auto}
+.header,.line{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap}
+.header{margin-bottom:22px}
+.page h1,.page h2,.page h3{font-weight:750;letter-spacing:-.03em;line-height:1.22}
+.page h1{font-size:clamp(26px,4vw,36px);margin:5px 0 0}
+.page h2{font-size:20px;margin:24px 0 14px}
+.page h3{font-size:17px}
+.over{display:block;letter-spacing:.1em;font-weight:750;text-transform:uppercase;color:var(--tone);font-size:12px}
+.page .muted{font-size:14px;color:var(--muted);line-height:1.5}
+.link,.go,.back{font-weight:650;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;border-radius:11px;gap:10px;min-height:42px}
+.link{color:var(--tone)}
+.go,.back{padding:10px 17px;border:1px solid var(--tone)}
+.go{color:white;background:var(--tone)}
+.back{color:var(--tone);background:white;border-color:var(--line)}
+.go:hover{color:white;filter:brightness(.9)}
+.link:hover,.back:hover{color:var(--tone);text-decoration:underline}
+.stats,.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-bottom:24px}
+.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stat,.card,.entry,.tool,.empty,.ticket,.rowLink{border:1px solid var(--line);border-radius:17px;background:white;color:var(--dark);padding:19px;text-decoration:none;min-width:0}
+.stat{font-size:14px;font-weight:600;color:var(--muted)}
+.stat strong{display:block;color:var(--tone);font-size:30px;letter-spacing:-.04em;line-height:1.1;margin-bottom:7px}
+.tool,.rowLink{display:flex;align-items:center;gap:15px}
+.tool:hover,.rowLink:hover,.entry:hover{border-color:var(--tone);color:var(--dark);box-shadow:0 4px 14px #193c3609}
+.tool strong,.tool small,.entry strong,.entry small{display:block}
+.tool strong{font-size:17px;margin-bottom:4px}
+.symbol{display:grid;place-items:center;background:color-mix(in srgb,var(--tone) 9%,white);color:var(--tone);width:46px;height:46px;border-radius:14px;flex:none}
+.arrow{font-weight:bold;color:var(--tone);font-size:21px;margin-left:auto}
+.card,.entry,.rowLink,.ticket{display:block;margin-bottom:13px}
+.card{border-left:4px solid var(--tone)}
+.entry .line+.line,.entry .line+div{margin-top:10px}
+.tag,.warm{padding:5px 10px;border-radius:9px;font-size:13px;background:#e2f5ed;color:#14543f;font-weight:700}
+.warm{background:#fff0d3;color:#79490c}
+.ticket{border-top:4px solid var(--tone);margin-top:20px}
+.ticket h2{margin:10px 0;font-size:22px}
+.details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:13px 0;margin:14px 0;border-block:1px dashed #bacdcb}
+.details small,.details strong{display:block}
+.details small{color:var(--muted)}
+.details strong{font-size:16px}
+.empty{padding:26px;text-align:center;color:var(--muted)}
+.manage :global(.card){border-radius:16px;border-color:var(--line)}
+.manage :global(.btn){border-radius:10px;min-height:38px}
+.manage :global(.btn-primary),.card :global(.btn-primary){--bs-btn-bg:var(--tone);--bs-btn-border-color:var(--tone);--bs-btn-hover-bg:#163c3a;--bs-btn-hover-border-color:#163c3a}
+.manage :global(.badge){white-space:normal}
+.booking{background:#eff6f4;color:#1c4541;border-radius:12px;padding:12px;font-size:14px;margin:8px 0 12px}
+.booking summary{font-weight:700;padding-block:6px;color:#155549}
+.booking input{font-size:16px}
+.booking button{font-weight:650}
+.manage .search{max-width:440px;border-radius:12px;padding:10px 14px;margin-bottom:16px}
+.filter{display:flex;flex-wrap:wrap;gap:10px 16px;font-size:14px;color:var(--muted);margin:0 0 15px}
+@media(max-width:680px){
+.page{padding:22px 13px 40px}.tiles{grid-template-columns:1fr;gap:10px}
+.stats{gap:6px}.stat{padding:13px 9px;font-size:12px;line-height:1.3;border-radius:13px}.stat strong{font-size:24px}
+.tool,.entry,.ticket,.card{padding:15px}.tool{gap:11px}
+.page :global(.badge){white-space:normal;text-align:left}
+.header{margin-bottom:18px}.line{gap:7px 10px}
+}
