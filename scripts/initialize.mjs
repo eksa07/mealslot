@@ -21,8 +21,8 @@ async function init() {
       const email=(env.DEMO_OWNER_EMAIL || "").trim().toLowerCase();
       const password=env.DEMO_OWNER_PASSWORD || "";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length>150 ||
-          password.length<14 || Buffer.byteLength(password)>72)
-        throw new Error("Periksa email dan password pemilik demo.");
+          !password.trim() || Array.from(password).length<8 || Buffer.byteLength(password)>72)
+        throw new Error("Periksa email dan password pemilik demo. Gunakan minimal 8 karakter dan maksimal 72 byte.");
       const hash=await bcrypt.hash(password,12);
       const schema=await readFile(new URL("./demo-schema.sql",import.meta.url),"utf8");
       for (const stmt of schema.split(";").map(s=>s.trim()).filter(Boolean)) await db.query(stmt);
