@@ -1,3 +1,4 @@
+import { prepareBanner, writeBanner } from "@/lib/services/banner";
 import { reservationFields, policyProblem, policyFromRow } from "@/lib/reservationPolicy";
 import { requireApiRole } from "@/lib/auth";
 import { pool } from "@/lib/db";
@@ -10,10 +11,10 @@ export const runtime = "nodejs";
 export async function PUT(request) {
   const { user, error } = await requireApiRole(["pemilik"]);
   if (error) return error;
-  let conn, fresh, previous, committing = false;
+  let conn, fresh, previous, freshBanner, committing = false;
   try {
     // Gunakan pembatas ukuran dan konversi WebP yang sama dengan foto menu.
-    const { input, file, remove } = await readMenu(request);
+    const { input, file, remove } = await readMenu(request, 2);
     const values = {};
     for (const { key, label, max } of fields) {
       if (typeof input?.[key] !== "string" || input[key].trim().length > max)
@@ -35,6 +36,8 @@ export async function PUT(request) {
     const candidate = { ...input, reservation_enabled: input.reservation_enabled === "1" };
     const problem = policyProblem(candidate, flags.dine_in);
     if (problem) throw new MenuError(problem);
+    const banner = await prepareBanner(input);
+    if (banner?.file) freshBanner = await savePhoto(banner.file);
     if (file) fresh = await savePhoto(file);
     conn = await pool.getConnection();
     await conn.beginTransaction();
@@ -60,17 +63,19 @@ export async function PUT(request) {
         flags.pickup, flags.dine_in, flags.delivery, policy.reservation_enabled,
         policy.seat_capacity, policy.max_guests, policy.duration_minutes, policy.hold_minutes, policy.grace_minutes]
     );
+    const updated = banner ? await writeBanner(conn, banner, freshBanner) : null;
     committing = true;
     await conn.commit();
     conn.release();
     conn = null;
+    if (updated?.obsolete) await discardPhoto(updated.obsolete);
     if (previous && previous !== logo) await discardPhoto(previous);
     await logActivity(user.id, "restaurant_update", `Profil dan layanan diperbarui. Reservasi: ${active ? "aktif" : "nonaktif"}`);
-    return Response.json({ reservation: policyFromRow({ ...policy, dine_in_enabled: flags.dine_in }), revision: row.revision + 1,
+    return Response.json({ banner: updated?.data, reservation: policyFromRow({ ...policy, dine_in_enabled: flags.dine_in }), revision: row.revision + 1,
       logo: logo == null ? null : logo ? "/api/menu-images/" + logo : "" });
   } catch (e) {
     if (conn) await conn.rollback().catch(() => {});
-    if (!committing) await discardPhoto(fresh);
+    if (!committing) await Promise.all([discardPhoto(fresh), discardPhoto(freshBanner)]);
     if (e instanceof MenuError) return Response.json({ message: e.message }, { status: e.status });
     console.error("Pengaturan restoran:", e.code || e.name);
     return Response.json({ message: "Gagal menyimpan pengaturan. Muat ulang dan coba lagi." }, { status: 500 });

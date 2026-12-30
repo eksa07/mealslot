@@ -1,0 +1,27 @@
+.shell { container-type: inline-size; overflow-wrap: anywhere; font-family: system-ui,sans-serif; }
+.hero, .compact { overflow: hidden; color: white; border-radius: clamp(18px, 3cqw, 30px); }
+.hero { display: grid; grid-template-columns: minmax(0, 57fr) minmax(0, 43fr); align-items: center; }
+.hero .copy { padding: clamp(22px, 3.3cqw, 40px) 3cqw clamp(22px, 3.3cqw, 40px) 5cqw; }
+.badge { color: #ffe4b7; font-weight: 800; letter-spacing: .16em; font-size: .79rem; text-transform: uppercase; }
+.title { color: #fff9e8; font: bold clamp(1.8rem,5.65cqw,3.85rem)/1.04 Georgia,serif; letter-spacing: -.044em; text-wrap: balance; margin: 9px 0 14px; }
+.copy p { white-space: pre-line; margin: 0 0 20px; line-height: 1.5; }
+.status { display: flex; align-items: center; gap: 11px; line-height: 1.45; }
+.status svg { color: #ffe4b7; flex: none; }
+.art { padding-right: 3%; }
+.art svg { display: block; height: auto; }
+.photo { align-self: stretch; position: relative; min-height: 27cqw; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.compact { border-radius: 16px; padding: 17px 22px; }
+@container (max-width: 620px) {
+  .hero { grid-template-columns: minmax(0, 1fr); position: relative; }
+  .hero .copy { padding: 21px 18px; }
+  .title { font-size: clamp(1.65rem,7.7cqw,2.55rem); }
+  .copy p, .status { font-size: .9rem; }
+  .copy p { margin-bottom: 14px; }
+  .hero:has(.art) .copy { padding-right: 18px; }
+  .hero:has(.art) .title, .hero:has(.art) .badge { max-width: 73%; }
+  .hero:has(.art) .title { font-size: clamp(1.4rem,6.4cqw,2.5rem); }
+  .art { position: absolute; width: 34%; right: -1%; top: 12px; padding: 0; }
+  .photo { order: -1; height: clamp(115px, 36cqw, 175px); }
+  .compact { padding: 14px 16px; }
+}

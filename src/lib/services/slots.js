@@ -1,3 +1,5 @@
+import { duringService, checkoutStatus } from "@/lib/serviceHours";
+import { ensureSchedule } from "./weeklySchedule";
 import { pool, query } from "@/lib/db";
 import { nowJakarta } from "@/lib/time";
 
@@ -9,16 +11,19 @@ const MAX_SLOTS = 2000; // jumlah slot maksimal sekali buat
 // Pelanggan (onlyOpenUpcoming): hanya slot terbuka yang belum lewat (jam Jakarta).
 // Pemilik: slot mulai hari ini, atau semua termasuk yang sudah lewat (includePast).
 export async function listSlots({ onlyOpenUpcoming = false, includePast = false } = {}) {
+  const state = await ensureSchedule();
   const now = nowJakarta();
 
   if (onlyOpenUpcoming) {
-    return query(
+    if (!checkoutStatus(state,now).open) return [];
+    const open = await query(
       `SELECT id, slot_date, slot_time, label, is_open
        FROM time_slots
        WHERE is_open = 1 AND TIMESTAMP(slot_date, slot_time) > ?
        ORDER BY slot_date, slot_time`,
       [now.datetime]
     );
+    return open.filter(s=>duringService(state,s.slot_date,s.slot_time));
   }
 
   const where = includePast ? "" : "WHERE s.slot_date >= ?";

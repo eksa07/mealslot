@@ -19,9 +19,9 @@ export function menuFailure(e) {
 }
 
 // Batasi panjang permintaan juga saat browser mengirim tanpa Content-Length.
-export async function readMenu(request) {
+export async function readMenu(request, photoCount = 1) {
   const type = request.headers.get("content-type") || "";
-  const limit = PHOTO_LIMIT + 65536;
+  const limit = PHOTO_LIMIT * photoCount + 65536;
   const tooBig = () => new MenuError("Ukuran unggahan terlalu besar. Maksimal 3 MB per foto.", 413);
   if (Number(request.headers.get("content-length")) > limit) throw tooBig();
   try {

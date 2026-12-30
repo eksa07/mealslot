@@ -8,7 +8,7 @@
 }
 .wrap { max-width: 1144px; margin: auto; padding-inline: clamp(16px,4vw,40px); }
 .nav { background: white; border-bottom: 1px solid var(--line); }
-.nav .wrap, .links, .brand, .tools, .buy, .dock a, .slot, .info, .search {
+.nav .wrap, .links, .brand, .tools, .buy, .dock a, .info, .search {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
 }
 .nav .wrap, .tools, .buy, .dock a { justify-content: space-between; }
@@ -29,19 +29,6 @@
 .links a.primary:hover { filter: brightness(.9); }
 .user { font-size: .88rem; padding-inline: 6px; }
 .main { min-height: calc(100svh - 71px); background: #faf9f4; padding: 26px 0 40px; }
-.hero {
-  position: relative; isolation: isolate; overflow: hidden; border-radius: 30px;
-  background: color-mix(in srgb, var(--brand) 42%, #102c24); color: #fff9e8;
-  display: flex; align-items: center; justify-content: space-between;
-}
-.copy { padding: 32px 0 34px 5%; width: 55%; }
-.kicker { color: #ffd48d; font-size: .78rem; text-transform: uppercase; letter-spacing: .17em; font-weight: 800; }
-.copy h1 { font: bold clamp(2.4rem,4.5vw,3.85rem)/1.01 Georgia,serif; letter-spacing: -.045em; margin: 10px 0 14px; }
-.copy p { color: #deede5; margin-bottom: 22px; }
-.art { width: 45%; padding-right: 2%; }
-.slot { flex-wrap: nowrap; line-height: 1.4; }
-.slot svg { color: #ffd48d; flex-shrink: 0; }
-.slot small { display: block; color: #d3e8de; }
 .info { margin: 0; gap: 8px 26px; padding: 18px 4px; font-size: .91rem; border-bottom: 1px solid var(--line); color: #505e57; }
 .info b { margin-right: 5px; color: var(--ink); }
 .tools { margin: 32px 0 18px; }
@@ -73,19 +60,9 @@
   .links a, .links button { padding: 6px 9px; font-size: .87rem; }
   .user { display: none; }
   .main { padding-top: 16px; }
-  .hero { border-radius: 22px; }
-  .copy { width: 100%; padding: 24px 18px; }
-  .copy h1 { font-size: clamp(1.65rem,7vw,2.6rem); }
-  .copy p { max-width: 60%; font-size: .89rem; margin-bottom: 14px; }
-  .art { position: absolute; width: 50%; right: -6%; top: 10%; padding: 0; z-index: -1; }
-  .slot { font-size: .9rem; }
   .tools { margin: 24px 0 14px; }
   .search { width: 100%; }
   .grid { grid-template-columns: minmax(0,1fr); gap: 12px; }
   .card { padding: 17px; }
   .dock a { padding: 15px 12px; font-size: .87rem; gap: 6px; }
-}
-@media(max-width: 345px) {
-  .art { display: none; }
-  .copy p { max-width: none; }
 }

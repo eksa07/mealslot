@@ -64,3 +64,16 @@
   .form input { scroll-margin-bottom: 145px; }
   .booking { padding-bottom: 24px; }
 }
+.modes { display: flex; flex-wrap: wrap; padding: 4px; gap: 3px; background: #edf3ef; border-radius: 14px; }
+.modes button { border: 0; border-radius: 11px; min-height: 41px; padding: 7px 14px; background: transparent; color: #385549; font-weight: 650; font-size: .92rem; }
+.modes button[aria-pressed=true] { background: #153e34; color: white; }
+.modes button:focus-visible { outline: 3px solid #3165b4; outline-offset: 1px; }
+.previewLabel { font-weight: 650; margin: 18px 0 10px; font-size: .94rem; }
+@media(max-width: 480px) {
+  .modes { width: 100%; }
+  .modes button { flex: 1; font-size: .84rem; padding-inline: 5px; }
+}
+
+.hiddenFile { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hiddenFile:focus-visible + label { outline: 3px solid #3165b4; outline-offset: 2px; }
+.inputs textarea { resize: vertical; scroll-margin-bottom: 150px; }

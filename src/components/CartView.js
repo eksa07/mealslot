@@ -7,7 +7,7 @@ import QtyStepper from "./QtyStepper";
 import MenuPhoto from "./MenuPhoto";
 import s from "./Shop.module.css";
 
-export default function CartView({ menus }) {
+export default function CartView({ menus, open }) {
   const { items, ready } = useCart();
   if (!ready) return <p>Memuat keranjang…</p>;
   if (!items.length) return <section className={s.panel}>
@@ -46,7 +46,7 @@ export default function CartView({ menus }) {
       <p className={s.muted}>{count} item tersedia</p>
       {!!missing.length && <button className="btn btn-outline-danger mb-3" onClick={() => missing.forEach(m => setQty(m.id,0))}>Hapus semua yang tidak tersedia</button>}
       <div className={s.total} aria-live="polite"><span>Total</span>{formatRupiah(total)}</div>
-      {!!count && <Link href="/keranjang/checkout" className={s.cta}>Checkout</Link>}
+      {!!count && open && <Link href="/keranjang/checkout" className={s.cta}>Checkout</Link>}
       <button className="btn btn-link text-secondary w-100 mt-2" onClick={() => {
         if (window.confirm("Kosongkan seluruh keranjang?")) clearCart();
       }}>Kosongkan keranjang</button>

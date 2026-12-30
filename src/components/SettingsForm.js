@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import BannerEditor from "./BannerEditor";
 import ReservationSettings from "./ReservationSettings";
 import { reservationFields, policyProblem } from "@/lib/reservationPolicy";
 import { useRouter } from "next/navigation";
@@ -8,11 +9,12 @@ import { services, fields, accent } from "@/lib/restaurantOptions";
 import { PHOTO_TYPES, photoError } from "@/lib/menuPhoto";
 import s from "./SettingsForm.module.css";
 
-export default function SettingsForm({ initial }) {
+export default function SettingsForm({ initial, status }) {
   const router = useRouter();
   const picker = useRef(null);
   const [saved, setSaved] = useState(initial);
   const [draft, setDraft] = useState(initial);
+  const [upload, setUpload] = useState(null);
   const [preview, setPreview] = useState("");
   const [remove, setRemove] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -24,6 +26,8 @@ export default function SettingsForm({ initial }) {
   const shade = accent(draft.color);
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+
+  useEffect(() => () => { if (upload) URL.revokeObjectURL(upload.url); }, [upload]);
 
   function change(patch) {
     setMessage("");
@@ -69,6 +73,11 @@ export default function SettingsForm({ initial }) {
     data.set("color", draft.color);
     for (const { key } of services) data.set(key, draft.enabled[key] ? "1" : "0");
     if (picker.current.files[0]) data.set("photo", picker.current.files[0]);
+    if (draft.banner !== saved.banner || upload) {
+      const { photo, ...options } = draft.banner;
+      data.set("banner", JSON.stringify({ ...options, remove: Boolean(saved.banner.photo && !photo && !upload) }));
+      if (upload) data.set("banner_photo", upload.file);
+    }
     if (remove) data.set("remove_photo", "1");
     try {
       const res = await fetch("/api/restaurant-settings", { method: "PUT", body: data });
@@ -80,6 +89,8 @@ export default function SettingsForm({ initial }) {
       next.reservation = result.reservation;
       next.revision = result.revision;
       next.logo = result.logo ?? saved.logo;
+      if (result.banner) next.banner = result.banner;
+      setUpload(null);
       setSaved(next);
       setDraft(next);
       clearPhoto();
@@ -114,7 +125,7 @@ export default function SettingsForm({ initial }) {
                 onChange={e => change({ [key]: e.target.value })} />
             </div>
           ))}
-          <small>Jam operasional tampil sebagai informasi. Atur waktu pemesanan di Kelola Slot.</small>
+          <small>Jam dari Jadwal layanan mengatur checkout dan menggantikan teks jam operasional di beranda.</small>
           <label htmlFor="color">Warna utama</label>
           <div className="d-flex align-items-center gap-3">
             <input type="color" className="form-control form-control-color" id="color"
@@ -160,6 +171,8 @@ export default function SettingsForm({ initial }) {
               <small>{active.length} dari 3 aktif. Layanan nonaktif ditandai “Tidak tersedia” saat checkout.</small>}
           </section>
         </div>
+        <BannerEditor value={draft.banner} brand={shade} status={status} name={draft.name}
+          upload={upload} setUpload={setUpload} onChange={banner => change({ banner })} />
         <ReservationSettings policy={draft.reservation} dineIn={draft.enabled.dine_in}
           onChange={reservation => change({ reservation })} />
       </fieldset>
@@ -169,7 +182,7 @@ export default function SettingsForm({ initial }) {
           {message && <span className="text-success">{message}</span>}
         </div>
         <button type="button" className="btn btn-outline-secondary" disabled={busy}
-          onClick={() => { clearPhoto(); setDraft(saved); setError(""); setMessage(""); }}>Batal</button>
+          onClick={() => router.push("/pemilik")}>Kembali</button>
         <button className={s.save} disabled={!active.length || busy || Boolean(problem)} type="submit">
           {busy ? "Menyimpan…" : "Simpan perubahan"}
         </button>

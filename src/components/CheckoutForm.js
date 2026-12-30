@@ -40,10 +40,11 @@ export default function CheckoutForm({ enabled, menus, slots, policy, customer }
     );
   }
 
-  const dates = [...new Set(slots.map((s) => s.date))];
-  const activeDate = dates.includes(date) ? date : dates[0];
-  const times = slots.filter((s) => s.date === activeDate);
   const booking = enabled[type] && type === ORDER_TYPE.DINE_IN && policy.reservation_enabled;
+  const offered = booking ? slots.filter(s=>s.fitsReservation) : slots;
+  const dates = [...new Set(offered.map((s) => s.date))];
+  const activeDate = dates.includes(date) ? date : dates[0];
+  const times = offered.filter((s) => s.date === activeDate);
   const validGuests = !booking || (/^\d+$/.test(guests) && Number(guests) >= 1 && Number(guests) <= Number(policy.max_guests));
   const fits = slot => !booking || (validGuests && slot.remaining >= Number(guests));
   const validSlot = times.some(s => String(s.id) === slotId && fits(s));
@@ -123,7 +124,7 @@ export default function CheckoutForm({ enabled, menus, slots, policy, customer }
         </section>
         <section className={s.panel}>
           <h2>{enabled[type] ? label : "Jadwal"} (WIB)</h2>
-          {!dates.length ? <p role="status">Belum ada slot terbuka. Keranjangmu tetap tersimpan.</p> :
+          {!dates.length ? <p role="status">Belum ada jam yang tersedia untuk layanan ini. Keranjangmu tetap tersimpan.</p> :
             <div className={s.times}>
               <label>Tanggal
                 <select id="date" className="form-select" value={activeDate} disabled={sending}

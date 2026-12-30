@@ -1,3 +1,5 @@
+import { scheduleState } from "./weeklySchedule";
+import { checkoutStatus, duringService } from "@/lib/serviceHours";
 import { allocations, seatsLeft, addMinutes, holdExpired } from "./reservations";
 import { policyFromRow, policyProblem } from "@/lib/reservationPolicy";
 import { enabledServices } from "./restaurant";
@@ -64,7 +66,10 @@ export async function createOrder(customerId, { slotStart, guests, type, slotId,
       throw new OrderError("Layanan ini sudah tidak tersedia. Pilih layanan lain.");
     }
 
+    const state = await scheduleState(conn);
     const now = nowJakarta();
+    const status = checkoutStatus(state, now);
+    if (!status.open) throw new OrderError(status.message);
     const policy = policyFromRow(settings);
     const reserve = dine && policy.reservation_enabled;
     if (reserve && policyProblem(policy, true)) throw new OrderError("Pengaturan reservasi belum lengkap.");
@@ -80,6 +85,8 @@ export async function createOrder(customerId, { slotStart, guests, type, slotId,
     );
     if (!slots.length) throw new OrderError("Slot sudah ditutup atau lewat. Pilih slot lain.");
 
+    if (!duringService(state,slots[0].slot_date,slots[0].slot_time,reserve ? settings.duration_minutes : 0))
+      throw new OrderError("Waktu layanan melewati jam operasional. Pilih jam lain.");
     const marks = items.map(() => "?").join(",");
     const [menus] = await conn.execute(
       `SELECT id, name, price FROM menus WHERE is_available = 1 AND id IN (${marks}) FOR UPDATE`,
@@ -112,6 +119,8 @@ export async function createOrder(customerId, { slotStart, guests, type, slotId,
       deadline = limit < start ? limit : start;
     }
 
+    const latest = checkoutStatus(state,nowJakarta());
+    if (!latest.open) throw new OrderError(latest.message);
     const [order] = await conn.execute(
       `INSERT INTO orders (order_code, customer_id, slot_id, order_type, delivery_address, total_amount, status, notes)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
